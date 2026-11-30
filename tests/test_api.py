@@ -142,3 +142,16 @@ def test_el_estudio_de_grupos_esta_publicado(cliente):
     # La ejecucion tiene que predecir mejor que el perfil del fundador
     assert (d["grupos"]["execution"]["auc_solo_este_grupo"]
             > d["grupos"]["founder"]["auc_solo_este_grupo"])
+
+
+def test_region_no_aprendida_no_mueve_la_prediccion(cliente, startup):
+    """Una region que el modelo nunca vio no puede cambiar el resultado.
+
+    Los datos historicos solo traen "unknown". Antes, elegir "Puno" subia la
+    supervivencia unos 0.35 log-odds sin ningun dato que lo respaldara.
+    """
+    sin_region = cliente.post("/predict", json={**startup, "departamento": "unknown"}).json()
+    con_region = cliente.post("/predict", json={**startup, "departamento": "Puno"}).json()
+    assert con_region["survival_probability"] == sin_region["survival_probability"]
+    region = [f for f in con_region["explanation"]["factors"] if f["feature"] == "departamento"]
+    assert region[0]["impact"] == 0

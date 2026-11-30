@@ -262,6 +262,8 @@ def main():
                 "hay_deriva": resumen["deriva"]["hay_deriva"],
                 "filas_reales_usadas": resumen["consultas_reales_en_el_entrenamiento"],
                 "auc_del_candidato": resumen["candidato"]["roc_auc"],
+                "bal_acc_del_candidato": resumen["candidato"]["balanced_accuracy"],
+                "senalados_del_candidato": resumen["candidato"]["flagged_rate"],
                 "promovido": resumen["promovido"],
                 "auc_real_antes": auc_antes,
                 "auc_real_despues": auc_despues,

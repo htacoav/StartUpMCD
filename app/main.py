@@ -70,6 +70,25 @@ def cargar_artefacto():
     return ARTEFACTO
 
 
+def valores_no_aprendidos_como_desconocidos(fila, artefacto):
+    """Califica como "unknown" una categoria que el modelo nunca vio.
+
+    El caso es el departamento. En los datos historicos todas las filas dicen
+    "unknown", asi que el modelo solo aprendio esa columna. Si la persona elige
+    "Puno", el codificador pone en cero la columna "unknown" y la prediccion se
+    mueve unos 0.35 log-odds hacia la supervivencia, un efecto que no sale de
+    ningun dato. Mientras el modelo no haya aprendido una region, se la trata
+    como desconocida al calcular. La consulta se guarda igual con la region que
+    eligio la persona, porque ese dato es el que servira para reentrenar.
+    """
+    fila = fila.copy()
+    for columna, opciones in artefacto.get("categorical_options", {}).items():
+        if columna in fila.columns and "unknown" in opciones:
+            if fila.at[0, columna] not in opciones:
+                fila.at[0, columna] = "unknown"
+    return fila
+
+
 def calcular(variables):
     """Le pasa las 17 variables al modelo y devuelve la respuesta ya armada.
 
@@ -83,6 +102,7 @@ def calcular(variables):
     # El modelo espera una tabla, aunque sea de una sola fila, y con las
     # columnas en el mismo orden en que fue entrenado.
     fila = pd.DataFrame([variables])[artefacto["features"]]
+    fila = valores_no_aprendidos_como_desconocidos(fila, artefacto)
 
     # predict_proba devuelve dos numeros: la probabilidad de sobrevivir y la de
     # fracasar. La columna 1 es la de fracasar, que es lo que el modelo predice.
